@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Conneto</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#2EB87C;--green-dark:#1f9c66;--green-light:rgba(46,184,124,0.1);--navy:#0D1B2A;--ink:#1a1a2e;--paper:#F8F7F4;--white:#ffffff;--muted:#6b7280;--border:#e5e2da}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);overflow-x:hidden;cursor:auto}
+h1,h2,h3{font-family:'Cormorant Garamond',serif}
+#cursor{position:fixed;width:12px;height:12px;background:var(--green);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);mix-blend-mode:multiply;display:none}
+#cursor-ring{position:fixed;width:40px;height:40px;border:1.5px solid rgba(46,184,124,.5);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .45s,height .45s,background .3s,border-color .3s;display:none}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--green),#7ee8a2);width:0%;z-index:9999;box-shadow:0 0 12px rgba(46,184,124,.6)}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");opacity:.022;pointer-events:none;z-index:9000}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 64px;height:72px;background:rgba(248,247,244,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:box-shadow .3s}
+nav.scrolled{box-shadow:0 4px 32px rgba(0,0,0,.08)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--navy);text-decoration:none;position:relative;overflow:hidden;cursor:pointer}
+.nav-logo span{color:var(--green)}
+.nav-logo::after{content:attr(data-text);position:absolute;left:0;top:0;color:var(--green);clip-path:inset(0 100% 0 0);transition:clip-path .4s cubic-bezier(.77,0,.175,1)}
+.nav-logo:hover::after{clip-path:inset(0 0% 0 0)}
+.nav-links{display:flex;align-items:center;gap:36px}
+.nav-links a{font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;opacity:.6;transition:opacity .2s;cursor:pointer;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--green);transition:width .3s}
+.nav-links a:hover,.nav-links a.active{opacity:1}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-btn{background:var(--navy);color:var(--white);padding:10px 26px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:700;border:none;cursor:pointer;position:relative;overflow:hidden}
+.nav-btn::before{content:'';position:absolute;inset:0;background:var(--green);transform:scaleX(0);transform-origin:right;transition:transform .35s cubic-bezier(.77,0,.175,1)}
+.nav-btn span{position:relative;z-index:1}
+.nav-btn:hover::before{transform:scaleX(1);transform-origin:left}
+/* Mobile nav toggle */
+.nav-toggle{display:none;background:none;border:none;cursor:pointer;padding:8px;flex-direction:column;gap:5px}
+.nav-toggle span{display:block;width:22px;height:2px;background:var(--navy);transition:all .3s}
+.nav-toggle.open span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.nav-toggle.open span:nth-child(2){opacity:0}
+.nav-toggle.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+.mobile-menu{display:none;position:fixed;top:72px;left:0;right:0;background:rgba(248,247,244,.98);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:24px 20px;flex-direction:column;gap:16px;z-index:199}
+.mobile-menu a{font-size:16px;font-weight:600;color:var(--ink);text-decoration:none;padding:10px 0;border-bottom:1px solid var(--border)}
+.mobile-menu a.active{color:var(--green)}
+.mobile-menu .nav-btn{width:100%;text-align:center;padding:14px}
+.mobile-menu.open{display:flex}
+
+.page-wrap{padding-top:72px;min-height:100vh;animation:pageReveal .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes pageReveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.container{max-width:1200px;margin:0 auto;padding:0 64px}
+.sec{padding:96px 0}
+.tag{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--green);margin-bottom:16px;display:block}
+.sh{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4vw,52px);font-weight:700;color:var(--navy);letter-spacing:-.5px;line-height:1.1;margin-bottom:16px}
+.ss{font-size:16px;color:var(--muted);line-height:1.8;max-width:540px;font-weight:500}
+.green-bar{width:56px;height:3px;background:linear-gradient(90deg,var(--green),transparent);margin:24px 0}
+.reveal{opacity:0}.reveal.r-up{transform:translateY(50px)}.reveal.r-left{transform:translateX(-50px)}.reveal.r-right{transform:translateX(50px)}
+.reveal.visible{opacity:1;transform:none;transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal.d1.visible{transition-delay:.1s}.reveal.d2.visible{transition-delay:.2s}.reveal.d3.visible{transition-delay:.3s}.reveal.d4.visible{transition-delay:.4s}
+.ripple-btn{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.3);transform:scale(0);animation:rippleAnim .7s linear;pointer-events:none}
+@keyframes rippleAnim{to{transform:scale(4.5);opacity:0}}
+#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:var(--white);padding:14px 28px;border-radius:8px;font-size:14px;font-weight:700;z-index:99999;opacity:0;transition:all .5s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 40px rgba(0,0,0,.25);pointer-events:none;border-left:3px solid var(--green)}
+
+/* ABOUT HERO */
+.about-hero{position:relative;background:var(--navy);padding:96px 64px 80px;overflow:hidden}
+.about-hero-bg{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1400&auto=format&fit=crop&q=80');background-size:cover;background-position:center top;opacity:.35;z-index:0}
+.about-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(13,27,42,.75) 0%,rgba(13,27,42,.45) 60%,rgba(13,27,42,.6) 100%);z-index:0}
+.about-orb{position:absolute;border-radius:50%;pointer-events:none;z-index:1;filter:blur(70px);animation:orbFloat ease-in-out infinite}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.1)}66%{transform:translate(-25px,20px) scale(.93)}}
+.about-hero-inner{position:relative;z-index:2;max-width:680px}
+.about-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(42px,5.5vw,68px);font-weight:700;color:var(--white);letter-spacing:-1.5px;line-height:1.08;margin-bottom:22px;animation:titleReveal 1s .2s cubic-bezier(.16,1,.3,1) both}
+@keyframes titleReveal{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.about-hero h1 em{font-style:normal;color:var(--green)}
+.about-hero p{font-size:17px;color:rgba(255,255,255,.85);line-height:1.8;max-width:560px;animation:fadeUp .8s .6s cubic-bezier(.16,1,.3,1) both;font-weight:500}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+/* ABAR */
+.abar{display:grid;grid-template-columns:repeat(4,1fr);background:var(--white);border-bottom:1px solid var(--border)}
+.abar-cell{padding:32px 28px;border-right:1px solid var(--border);transition:background .4s;cursor:default;position:relative;overflow:hidden}
+.abar-cell::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.abar-cell:hover{background:var(--green-light)}.abar-cell:hover::after{transform:scaleX(1)}
+.abar-cell:last-child{border-right:none}
+.abar-cell h3{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:700;color:var(--navy);letter-spacing:-1px}
+.abar-cell h3 span{color:var(--green)}
+.abar-cell p{font-size:13px;font-weight:600;color:var(--muted);margin-top:3px}
+
+/* MISSION VISION */
+.mv-sec{background:var(--white)}
+.mv-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.mv-block{margin-bottom:56px}
+.mv-block h3{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;color:var(--navy);margin-bottom:16px}
+.mv-block p{font-size:15px;color:var(--muted);line-height:1.8;font-weight:500}
+.mv-img{border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.12);position:sticky;top:100px}
+.mv-img img{width:100%;height:500px;object-fit:cover;display:block;transition:transform .8s ease}
+.mv-img:hover img{transform:scale(1.04)}
+.cert-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.cbadge{background:var(--navy);color:var(--white);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;padding:10px 20px;border-radius:5px;transition:background .3s,transform .3s;cursor:default}
+.cbadge:hover{background:var(--green);transform:translateY(-3px)}
+
+/* HORIZONTAL TESTIMONIALS */
+.testi-sec{background:var(--paper);padding:96px 0;overflow:hidden}
+.testi-sec .testi-header{text-align:center;margin-bottom:52px}
+.testi-sec .testi-header h2{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:700;color:var(--navy);line-height:1.1;margin-bottom:16px}
+.testi-sec .testi-header p{font-size:15px;color:var(--muted);line-height:1.8;font-weight:500;max-width:500px;margin:0 auto}
+.testi-scroll-outer{position:relative;overflow:hidden}
+.testi-scroll-outer::before{content:'';position:absolute;left:0;top:0;bottom:0;width:80px;background:linear-gradient(to right,var(--paper),transparent);z-index:2;pointer-events:none}
+.testi-scroll-outer::after{content:'';position:absolute;right:0;top:0;bottom:0;width:80px;background:linear-gradient(to left,var(--paper),transparent);z-index:2;pointer-events:none}
+.testi-horizontal-track{display:flex;gap:20px;animation:hScroll 35s linear infinite;width:max-content;padding:16px 0}
+.testi-horizontal-track:hover{animation-play-state:paused}
+.tcard{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:28px;width:320px;flex-shrink:0;transition:box-shadow .35s,transform .35s,border-color .35s;position:relative;overflow:hidden}
+.tcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green);transform:scaleY(0);transform-origin:bottom;transition:transform .35s}
+.tcard:hover{box-shadow:0 16px 48px rgba(0,0,0,.1);transform:translateY(-6px);border-color:rgba(46,184,124,.3)}
+.tcard:hover::before{transform:scaleY(1)}
+.tcard-stars{display:flex;gap:3px;margin-bottom:14px}
+.tcard-stars span{color:#f59e0b;font-size:14px}
+.tcard-body{font-size:14px;color:var(--ink);line-height:1.75;margin-bottom:18px;font-weight:500}
+.tcard-author{display:flex;align-items:center;gap:12px}
+.tcard-avatar{width:40px;height:40px;border-radius:50%;background:var(--green-light);border:2px solid rgba(46,184,124,.3);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--green-dark);flex-shrink:0}
+.tcard-info h4{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;color:var(--navy)}
+.tcard-info p{font-size:12px;color:var(--muted);margin-top:1px}
+.tcard-badge{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;padding:3px 8px;border-radius:3px;margin-left:auto;flex-shrink:0}
+.tcard-badge.student{background:rgba(46,184,124,.1);color:var(--green-dark)}
+.tcard-badge.company{background:rgba(13,27,42,.08);color:var(--navy)}
+@keyframes hScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* PROBLEM / SOLUTION */
+.ps-sec{background:var(--paper)}
+.ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:56px}
+.ps-card{border-radius:14px;padding:44px;transition:transform .4s,box-shadow .4s}
+.ps-card:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,.1)}
+.ps-card.prob{background:#fff5f5;border:1.5px solid #fecaca}
+.ps-card.sol{background:#f0fdf8;border:1.5px solid #d1fae5}
+.psc-label{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+.prob .psc-label{color:#dc2626}.sol .psc-label{color:var(--green-dark)}
+.ps-card h3{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--navy);margin-bottom:24px;line-height:1.2}
+.ps-list{list-style:none;display:flex;flex-direction:column;gap:14px}
+.ps-list li{font-size:14px;color:var(--ink);line-height:1.7;display:flex;gap:12px;align-items:flex-start;font-weight:500}
+.ps-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.prob .ps-dot{background:#dc2626}.sol .ps-dot{background:var(--green)}
+
+/* PROCESS STEPS */
+.clear-steps-sec{background:linear-gradient(160deg,#f2fbf7,#edf9f4 50%,#f5fdf9);position:relative}
+.clear-steps-sec::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(46,184,124,.08),transparent 65%);pointer-events:none}
+.clear-steps{display:flex;flex-direction:column;gap:0;margin-top:8px;position:relative;z-index:1}
+.cs-item{display:flex;gap:32px;align-items:flex-start;padding:32px 0;transition:padding-left .4s;position:relative}
+.cs-item::before{content:'';position:absolute;left:-20px;top:50%;width:3px;height:0;background:var(--green);transform:translateY(-50%);transition:height .35s;border-radius:2px}
+.cs-item:hover{padding-left:12px}.cs-item:hover::before{height:40%}
+.cs-num{font-family:'Cormorant Garamond',serif;font-size:56px;font-weight:700;color:var(--green);line-height:1;flex-shrink:0;width:72px;opacity:.9;transition:transform .4s,opacity .3s}
+.cs-item:hover .cs-num{transform:scale(1.15);opacity:1}
+.cs-body h3{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--navy);margin-bottom:10px;line-height:1.2}
+.cs-body p{font-size:15px;color:var(--muted);line-height:1.8;font-weight:500}
+.cs-body p strong{color:var(--navy);font-weight:700}
+.cs-divider{height:1px;background:rgba(46,184,124,.2)}
+
+/* STORY */
+.story-sec{display:grid;grid-template-columns:1fr 1fr;min-height:640px}
+.story-img{position:relative;overflow:hidden}
+.story-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s ease}
+.story-img:hover img{transform:scale(1.05)}
+.story-ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(13,27,42,.92) 0%,rgba(13,27,42,.4) 55%,transparent 100%);display:flex;flex-direction:column;justify-content:flex-end;padding:56px 48px}
+.story-ov-tag{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--green);border:1px solid rgba(46,184,124,.4);background:rgba(46,184,124,.12);padding:5px 12px;border-radius:3px;margin-bottom:18px;width:fit-content}
+.story-ov h3{font-family:'Cormorant Garamond',serif;font-size:46px;font-weight:700;color:var(--white);line-height:1.05;margin-bottom:14px}
+.story-ov p{font-size:14px;color:rgba(255,255,255,.7);line-height:1.75;max-width:340px;font-weight:500}
+.story-con{background:var(--paper);padding:84px 68px;display:flex;flex-direction:column;justify-content:center}
+.story-body{font-size:15px;color:var(--navy);line-height:1.9;margin:4px 0 22px;font-weight:500}
+.story-chips{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.sch{background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:16px 22px;transition:border-color .3s,transform .3s,box-shadow .3s}
+.sch:hover{border-color:var(--green);transform:translateY(-4px) scale(1.02);box-shadow:0 12px 32px rgba(0,0,0,.08)}
+.sch strong{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--navy);display:block;line-height:1;margin-bottom:5px}
+.sch span{font-size:12px;font-weight:700;color:var(--navy);opacity:.7}
+
+/* FOOTER */
+footer{background:#060d14;padding:72px 64px 0}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.06)}
+.foot-logo{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--white)}
+.foot-logo span{color:var(--green)}
+.foot-desc{font-size:13px;color:rgba(255,255,255,.35);line-height:1.8;max-width:270px;margin-top:12px;font-weight:500}
+.foot-social{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.fpill{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;padding:7px 14px;border-radius:50px;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.45);cursor:pointer;background:transparent;transition:all .3s}
+.fpill:hover{border-color:var(--green);color:var(--green);transform:translateY(-2px)}
+footer h4{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:rgba(255,255,255,.4);margin-bottom:18px}
+footer ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+footer ul li{font-size:13px;font-weight:500;color:rgba(255,255,255,.4);cursor:pointer;transition:color .2s,transform .2s;display:inline-block}
+footer ul li:hover{color:var(--white);transform:translateX(4px)}
+.foot-bottom{padding:20px 0;display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.2);flex-wrap:wrap;gap:8px}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  nav{padding:0 32px}
+  .container{padding:0 32px}
+  .about-hero{padding:72px 32px 56px}
+  .mv-grid{gap:40px}
+  .story-con{padding:56px 40px}
+  .story-ov{padding:40px 36px}
+  .story-ov h3{font-size:36px}
+  footer{padding:56px 32px 0}
+  .foot-grid{gap:32px}
+}
+@media(max-width:768px){
+  nav{padding:0 20px}
+  .nav-links{display:none}
+  .nav-toggle{display:flex}
+  .container{padding:0 20px}
+  .about-hero{padding:56px 20px 40px}
+  .about-hero h1{font-size:clamp(32px,8vw,48px)}
+  .about-hero p{font-size:15px}
+  .abar{grid-template-columns:1fr 1fr}
+  .abar-cell{padding:20px 16px}
+  .abar-cell h3{font-size:32px}
+  .sec{padding:60px 0}
+  .mv-grid{grid-template-columns:1fr}
+  .mv-img{position:static;margin-top:24px}
+  .mv-img img{height:280px}
+  .ps-grid{grid-template-columns:1fr}
+  .ps-card{padding:28px 24px}
+  .clear-steps-sec .container{padding:0 20px}
+  .cs-item{gap:16px}
+  .cs-num{font-size:40px;width:52px}
+  .cs-body h3{font-size:20px}
+  .story-sec{grid-template-columns:1fr}
+  .story-img{height:300px}
+  .story-img img{height:300px}
+  .story-con{padding:40px 20px}
+  .story-ov{padding:28px 24px}
+  .story-ov h3{font-size:28px}
+  footer{padding:40px 20px 0}
+  .foot-grid{grid-template-columns:1fr;gap:32px}
+  .foot-bottom{flex-direction:column;gap:4px}
+  .tcard{width:280px}
+}
+@media(max-width:480px){
+  .abar{grid-template-columns:1fr 1fr}
+  .abar-cell{padding:16px 12px}
+  .abar-cell h3{font-size:28px}
+  .about-hero{padding:48px 16px 36px}
+  .container{padding:0 16px}
+  .sec{padding:48px 0}
+  .ps-card{padding:24px 18px}
+  .ps-card h3{font-size:22px}
+  .cs-num{font-size:36px;width:44px}
+  .cs-body h3{font-size:18px}
+  .cs-body p{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div id="cursor"></div><div id="cursor-ring"></div><div id="progress-bar"></div>
+<div id="toast"></div>
+
+<nav id="mainNav">
+  <a class="nav-logo" data-text="Conneto" href="index.html">Conne<span>to</span></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a><a href="about.html" class="active">About</a>
+    <a href="contact.html">Contact</a><a href="signin.html">Sign In</a>
+    <button class="nav-btn ripple-btn" onclick="location.href='signup.html'"><span>Get Started</span></button>
+  </div>
+  <button class="nav-toggle" id="navToggle" onclick="toggleMobileMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html">Home</a>
+  <a href="about.html" class="active">About</a>
+  <a href="contact.html">Contact</a>
+  <a href="signin.html">Sign In</a>
+  <button class="nav-btn" onclick="location.href='signup.html'"><span>Get Started</span></button>
+</div>
+
+<div class="page-wrap">
+
+  <div class="about-hero">
+    <div class="about-hero-bg"></div>
+    <div class="about-orb" style="width:500px;height:500px;background:radial-gradient(circle,rgba(46,184,124,.12),transparent);top:-150px;right:-80px;animation-duration:16s"></div>
+    <div class="about-orb" style="width:300px;height:300px;background:radial-gradient(circle,rgba(46,184,124,.08),transparent);bottom:-50px;left:10%;animation-duration:12s;animation-delay:3s"></div>
+    <div class="about-hero-inner">
+      <span class="tag"><strong>About Conneto</strong></span>
+      <h1>Bridging the Gap<br>Between <em>Talent</em><br>and <em>Opportunity</em></h1>
+      <p>Conneto was built to solve a problem every engineering and management student in India faces — finding a <strong>verified, meaningful internship</strong> without relying purely on personal networks or the name of your institution.</p>
+    </div>
+  </div>
+
+  <div class="abar">
+    <div class="abar-cell"><h3>1,000<span>+</span></h3><p><strong>Students on Platform</strong></p></div>
+    <div class="abar-cell"><h3>200<span>+</span></h3><p><strong>Companies Registered</strong></p></div>
+    <div class="abar-cell"><h3>500<span>+</span></h3><p><strong>Internships Posted</strong></p></div>
+    <div class="abar-cell"><h3>96<span>%</span></h3><p><strong>Satisfaction Rate</strong></p></div>
+  </div>
+
+  <!-- MISSION & VISION -->
+  <section class="sec mv-sec">
+    <div class="container">
+      <div class="mv-grid">
+        <div>
+          <div class="mv-block reveal r-left">
+            <span class="tag"><strong>Our Mission</strong></span>
+            <h3>Centralising Internship Hiring for India</h3>
+            <div class="green-bar"></div>
+            <p>Conneto aims to bridge the gap between students and companies by creating a <strong>centralised internship platform</strong> that simplifies both hiring and applications. Every deserving student — regardless of college tier — should have <strong>equal access</strong> to quality opportunities.</p>
+          </div>
+          <div class="mv-block reveal r-left d2">
+            <span class="tag"><strong>Our Vision</strong></span>
+            <h3>The Most Trusted Internship Portal in India</h3>
+            <div class="green-bar"></div>
+            <p>To become the <strong>most trusted internship platform</strong> connecting talent with opportunity across industries and geographies. We envision a future where every college student has a clear pathway from classroom learning to professional internship experience.</p>
+          </div>
+          <div class="cert-row reveal r-left d3">
+            <span class="cbadge">CSE Final Year Project</span><span class="cbadge">Role-Based Auth</span><span class="cbadge">Founded 2026</span><span class="cbadge">Made in India</span>
+          </div>
+        </div>
+        <div class="mv-img reveal r-right">
+          <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=800&auto=format&fit=crop&q=80" alt="Students collaborating">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HORIZONTAL TESTIMONIALS (after Mission/Vision) -->
+  <section class="testi-sec">
+    <div class="container">
+      <div class="testi-header reveal r-up">
+        <span class="tag"><strong>Testimonials</strong></span>
+        <h2>What Our Users Are Saying</h2>
+        <div class="green-bar" style="margin:20px auto 0"></div>
+        <p style="margin-top:16px">Real stories from <strong>students who launched their careers</strong> and companies who found exceptional talent through Conneto.</p>
+      </div>
+    </div>
+    <div class="testi-scroll-outer">
+      <div class="testi-horizontal-track">
+        <!-- First set -->
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">Conneto made my internship search so simple. I applied to <strong>12 companies in one afternoon</strong>. Got shortlisted in 4 and accepted an offer within 2 weeks.</p><div class="tcard-author"><div class="tcard-avatar">R</div><div class="tcard-info"><h4>Rohan Sharma</h4><p>B.Tech CSE, VIT Vellore</p></div><span class="tcard-badge student">Student</span></div></div>
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">As an HR manager at a startup, finding quality candidates used to take weeks. Conneto's filtering helped us <strong>shortlist 5 strong profiles in a single afternoon</strong>.</p><div class="tcard-author"><div class="tcard-avatar">P</div><div class="tcard-info"><h4>Priya Mehta</h4><p>HR Manager, Bluewave Technologies</p></div><span class="tcard-badge company">Company</span></div></div>
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">I am from a <strong>Tier-3 college in Rajasthan</strong>. Conneto proved me wrong — I got placed at a Bangalore fintech based purely on my skills, not my college's name.</p><div class="tcard-author"><div class="tcard-avatar">A</div><div class="tcard-info"><h4>Ankit Joshi</h4><p>BCA Final Year, Jaipur</p></div><span class="tcard-badge student">Student</span></div></div>
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">The <strong>offer acceptance flow is brilliant</strong>. When we sent our offer, the student confirmed within the hour. No back-and-forth calls, no lost emails.</p><div class="tcard-author"><div class="tcard-avatar">S</div><div class="tcard-info"><h4>Sneha Kapoor</h4><p>Founder, PixelCraft Studio</p></div><span class="tcard-badge company">Company</span></div></div>
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">The <strong>real-time notifications</strong> changed my anxiety around applications. I knew exactly where I stood at every stage. Got my first internship at a product company.</p><div class="tcard-author"><div class="tcard-avatar">D</div><div class="tcard-info"><h4>Divya Nair</h4><p>MBA Marketing, PUMBA Pune</p></div><span class="tcard-badge student">Student</span></div></div>
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">We posted our first listing at 10 AM and had <strong>27 applications by end of day</strong>. Hired our intern within 5 days. Clean profiles made comparison effortless.</p><div class="tcard-author"><div class="tcard-avatar">V</div><div class="tcard-info"><h4>Vikram Iyer</h4><p>CTO, Dataflux Analytics</p></div><span class="tcard-badge company">Company</span></div></div>
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">Equal access is <strong>real on Conneto</strong>. I secured a role at a Pune startup despite coming from a lesser-known college. Skills matter here more than institute name.</p><div class="tcard-author"><div class="tcard-avatar">M</div><div class="tcard-info"><h4>Meera Pillai</h4><p>B.Com Final Year, Kochi</p></div><span class="tcard-badge student">Student</span></div></div>
+        <!-- Duplicate for seamless loop -->
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">Conneto made my internship search so simple. I applied to <strong>12 companies in one afternoon</strong>. Got shortlisted in 4 and accepted an offer within 2 weeks.</p><div class="tcard-author"><div class="tcard-avatar">R</div><div class="tcard-info"><h4>Rohan Sharma</h4><p>B.Tech CSE, VIT Vellore</p></div><span class="tcard-badge student">Student</span></div></div>
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">As an HR manager at a startup, finding quality candidates used to take weeks. Conneto's filtering helped us <strong>shortlist 5 strong profiles in a single afternoon</strong>.</p><div class="tcard-author"><div class="tcard-avatar">P</div><div class="tcard-info"><h4>Priya Mehta</h4><p>HR Manager, Bluewave Technologies</p></div><span class="tcard-badge company">Company</span></div></div>
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">I am from a <strong>Tier-3 college in Rajasthan</strong>. Conneto proved me wrong — I got placed at a Bangalore fintech based purely on my skills, not my college's name.</p><div class="tcard-author"><div class="tcard-avatar">A</div><div class="tcard-info"><h4>Ankit Joshi</h4><p>BCA Final Year, Jaipur</p></div><span class="tcard-badge student">Student</span></div></div>
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">The <strong>offer acceptance flow is brilliant</strong>. When we sent our offer, the student confirmed within the hour. No back-and-forth calls, no lost emails.</p><div class="tcard-author"><div class="tcard-avatar">S</div><div class="tcard-info"><h4>Sneha Kapoor</h4><p>Founder, PixelCraft Studio</p></div><span class="tcard-badge company">Company</span></div></div>
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">The <strong>real-time notifications</strong> changed my anxiety around applications. I knew exactly where I stood at every stage. Got my first internship at a product company.</p><div class="tcard-author"><div class="tcard-avatar">D</div><div class="tcard-info"><h4>Divya Nair</h4><p>MBA Marketing, PUMBA Pune</p></div><span class="tcard-badge student">Student</span></div></div>
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">We posted our first listing at 10 AM and had <strong>27 applications by end of day</strong>. Hired our intern within 5 days. Clean profiles made comparison effortless.</p><div class="tcard-author"><div class="tcard-avatar">V</div><div class="tcard-info"><h4>Vikram Iyer</h4><p>CTO, Dataflux Analytics</p></div><span class="tcard-badge company">Company</span></div></div>
+        <div class="tcard"><div class="tcard-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><p class="tcard-body">Equal access is <strong>real on Conneto</strong>. I secured a role at a Pune startup despite coming from a lesser-known college. Skills matter here more than institute name.</p><div class="tcard-author"><div class="tcard-avatar">M</div><div class="tcard-info"><h4>Meera Pillai</h4><p>B.Com Final Year, Kochi</p></div><span class="tcard-badge student">Student</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM / SOLUTION -->
+  <section class="sec ps-sec">
+    <div class="container">
+      <span class="tag reveal r-up"><strong>The Core Problem</strong></span>
+      <div class="sh reveal r-up d1">The Gap We Identified</div>
+      <p class="ss reveal r-up d2">After studying the internship ecosystem in India, we identified <strong>critical pain points</strong> that Conneto was purpose-built to address.</p>
+      <div class="green-bar reveal r-up d2"></div>
+      <div class="ps-grid">
+        <div class="ps-card prob reveal r-left">
+          <div class="psc-label">The Problem</div>
+          <h3>What Was Broken</h3>
+          <ul class="ps-list">
+            <li><span class="ps-dot"></span>Students struggle to find verified internships beyond their immediate network or top-tier institutions.</li>
+            <li><span class="ps-dot"></span>Companies waste time filtering unqualified applicants with no standardised profile format.</li>
+            <li><span class="ps-dot"></span>No centralised system exists — companies post across multiple platforms, communication is scattered.</li>
+            <li><span class="ps-dot"></span>Students receive no real-time feedback, leaving them in uncertainty for weeks.</li>
+            <li><span class="ps-dot"></span>Small companies have no cost-effective way to reach quality student talent.</li>
+          </ul>
+        </div>
+        <div class="ps-card sol reveal r-right">
+          <div class="psc-label">Our Solution</div>
+          <h3>What Conneto Delivers</h3>
+          <ul class="ps-list">
+            <li><span class="ps-dot"></span>A single verified platform where all internship listings are screened and companies authenticated.</li>
+            <li><span class="ps-dot"></span>Profile-based filtering allows companies to shortlist by skills, branch, year — reducing screening time by 70%.</li>
+            <li><span class="ps-dot"></span>End-to-end communication happens within Conneto — from application through offer acceptance.</li>
+            <li><span class="ps-dot"></span>Real-time notifications keep students informed of every status change immediately.</li>
+            <li><span class="ps-dot"></span>Equal access for students from Tier-2 and Tier-3 colleges — opportunity based on merit.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS STEPS — with green-tinted background -->
+  <section class="sec clear-steps-sec">
+    <div class="container">
+      <span class="tag reveal r-up"><strong>The Process</strong></span>
+      <div class="sh reveal r-up d1">How the Internship Process Works</div>
+      <p class="ss reveal r-up d2" style="margin-bottom:0">A clear, <strong>end-to-end flow</strong> from the moment a student applies to the day they start.</p>
+      <div class="green-bar reveal r-up d2"></div>
+      <div class="clear-steps">
+        <div class="cs-item reveal r-left"><div class="cs-num">01</div><div class="cs-body"><h3>Student Creates a Profile and Applies</h3><p>Signs up, builds their profile with education, skills, and resume, then applies with a <strong>single click</strong>.</p></div></div>
+        <div class="cs-divider"></div>
+        <div class="cs-item reveal r-left d1"><div class="cs-num">02</div><div class="cs-body"><h3>Company Reviews the Application</h3><p>The recruiter receives the student's <strong>full profile</strong> — resume, skills, education, and projects.</p></div></div>
+        <div class="cs-divider"></div>
+        <div class="cs-item reveal r-left d2"><div class="cs-num">03</div><div class="cs-body"><h3>Company Shortlists or Rejects</h3><p>The company marks the student as <strong>Shortlisted</strong> or <strong>Not Selected</strong>. Student receives instant notification.</p></div></div>
+        <div class="cs-divider"></div>
+        <div class="cs-item reveal r-left d1"><div class="cs-num">04</div><div class="cs-body"><h3>Interview Round Takes Place</h3><p>If shortlisted, the company conducts an interview. Details and outcomes are <strong>updated on the platform</strong>.</p></div></div>
+        <div class="cs-divider"></div>
+        <div class="cs-item reveal r-left d2"><div class="cs-num">05</div><div class="cs-body"><h3>Offer Letter Is Sent</h3><p>The company issues the offer letter directly through Conneto with <strong>full role, stipend, and start date</strong> details.</p></div></div>
+        <div class="cs-divider"></div>
+        <div class="cs-item reveal r-left d3"><div class="cs-num">06</div><div class="cs-body"><h3>Student Accepts or Declines</h3><p>Student clicks <strong>Accept Offer</strong> — the internship is <strong>automatically added</strong> to their profile as verified experience.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OUR STORY -->
+  <section class="story-sec">
+    <div class="story-img">
+      <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=1000&auto=format&fit=crop&q=80" alt="Team working">
+      <div class="story-ov">
+        <div class="story-ov-tag">Founded 2026</div>
+        <h3>Built from<br>the Campus</h3>
+        <p>A final-year project born from frustration — shaped into a platform changing how India's students find internships.</p>
+      </div>
+    </div>
+    <div class="story-con">
+      <span class="tag reveal r-right"><strong>Our Story</strong></span>
+      <h2 class="sh reveal r-right d1">How Conneto<br>Came to Life</h2>
+      <div class="green-bar reveal r-right d2"></div>
+      <p class="story-body reveal r-right d2">Founded in <strong>2026</strong>, Conneto started as a final-year Computer Science project. The team needed internships — but every platform they tried was cluttered with unverified listings, required endless form-filling, or simply never responded. So they built what they wished existed.</p>
+      <p class="story-body reveal r-right d3">A clean, <strong>role-based platform</strong> where students create one profile and apply everywhere — and where companies get structured, filterable candidates without the noise.</p>
+      <div class="story-chips reveal r-right d4">
+        <div class="sch"><strong>2026</strong><span>Year Founded</span></div>
+        <div class="sch"><strong>India</strong><span>Where We Operate</span></div>
+        <div class="sch"><strong>1,000+</strong><span>Students Joined</span></div>
+        <div class="sch"><strong>200+</strong><span>Companies Listed</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-grid">
+      <div><div class="foot-logo">Conne<span>to</span></div><p class="foot-desc">India's centralised internship portal built for students, companies, and the future of professional careers.</p><div class="foot-social"><button class="fpill">LinkedIn</button><button class="fpill">Instagram</button><button class="fpill">Twitter</button></div></div>
+      <div><h4>Platform</h4><ul><li>Browse Internships</li><li>Post Internship</li><li>Student Profiles</li></ul></div>
+      <div><h4>Company</h4><ul><li onclick="location.href='index.html'">Home</li><li onclick="location.href='contact.html'">Contact</li><li>Blog</li></ul></div>
+      <div><h4>Legal</h4><ul><li>Privacy Policy</li><li>Terms of Service</li></ul></div>
+    </div>
+    <div class="foot-bottom"><span>© 2025 Conneto Technologies Pvt. Ltd. All rights reserved.</span><span>Made in India</span></div>
+  </footer>
+</div>
+
+<script>
+const pb=document.getElementById('progress-bar'),nav=document.getElementById('mainNav');
+window.addEventListener('scroll',()=>{pb.style.width=(window.scrollY/(document.documentElement.scrollHeight-window.innerHeight)*100)+'%';nav.classList.toggle('scrolled',window.scrollY>20)});
+const ro=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('visible')}),{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+document.addEventListener('click',e=>{const btn=e.target.closest('.ripple-btn');if(!btn)return;const r=btn.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement('span');sp.className='ripple';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;btn.appendChild(sp);setTimeout(()=>sp.remove(),750)});
+const cells=document.querySelectorAll('.abar-cell');
+const ao=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){const i=Array.from(cells).indexOf(e.target);setTimeout(()=>{e.target.style.opacity='1';e.target.style.transform='translateY(0)'},i*100);ao.unobserve(e.target)}}),{threshold:.2});
+cells.forEach(c=>{c.style.opacity='0';c.style.transform='translateY(24px)';c.style.transition='opacity .6s,transform .6s';ao.observe(c)});
+window.addEventListener('scroll',()=>{const bg=document.querySelector('.about-hero-bg');if(bg)bg.style.transform=`scale(1.03) translateY(${window.scrollY*.08}px)`});
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';clearTimeout(window._tt);window._tt=setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(80px)'},3200)}
+function toggleMobileMenu(){const menu=document.getElementById('mobileMenu');const toggle=document.getElementById('navToggle');menu.classList.toggle('open');toggle.classList.toggle('open')}
+</script>
+</body>
+</html>

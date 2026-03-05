@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — Conneto</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--green:#2EB87C;--green-dark:#1f9c66;--green-light:rgba(46,184,124,0.1);--navy:#0D1B2A;--ink:#1a1a2e;--paper:#F8F7F4;--white:#ffffff;--muted:#6b7280;--border:#e5e2da}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);overflow-x:hidden;cursor:none}
+h1,h2,h3,h4{font-family:'Cormorant Garamond',serif}
+#cursor{position:fixed;width:12px;height:12px;background:var(--green);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);mix-blend-mode:multiply}
+#cursor-ring{position:fixed;width:40px;height:40px;border:1.5px solid rgba(46,184,124,.5);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .45s cubic-bezier(.23,1,.32,1),height .45s,background .3s,border-color .3s}
+body:has(button:hover) #cursor,body:has(a:hover) #cursor{width:8px;height:8px}
+body:has(button:hover) #cursor-ring,body:has(a:hover) #cursor-ring{width:60px;height:60px;background:rgba(46,184,124,.06);border-color:var(--green)}
+#progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--green),#7ee8a2);width:0%;z-index:9999;box-shadow:0 0 12px rgba(46,184,124,.6)}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.022;pointer-events:none;z-index:9000}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 64px;height:72px;background:rgba(248,247,244,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:box-shadow .3s}
+nav.scrolled{box-shadow:0 4px 32px rgba(0,0,0,.08)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--navy);text-decoration:none}
+.nav-logo span{color:var(--green)}
+.nav-links{display:flex;align-items:center;gap:36px}
+.nav-links a{font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;opacity:.6;transition:opacity .2s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--green);transition:width .3s}
+.nav-links a:hover,.nav-links a.active{opacity:1}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-btn{background:var(--navy);color:var(--white);padding:10px 26px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;border:none;cursor:pointer;overflow:hidden;position:relative}
+.nav-btn::before{content:'';position:absolute;inset:0;background:var(--green);transform:scaleX(0);transform-origin:right;transition:transform .35s cubic-bezier(.77,0,.175,1)}
+.nav-btn span{position:relative;z-index:1}
+.nav-btn:hover::before{transform:scaleX(1);transform-origin:left}
+
+.page-wrap{padding-top:72px;animation:pageReveal .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes pageReveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.container{max-width:1200px;margin:0 auto;padding:0 64px}
+.tag{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--green);margin-bottom:16px;display:block}
+.sh{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4vw,52px);font-weight:700;color:var(--navy);letter-spacing:-.5px;line-height:1.1;margin-bottom:16px}
+.green-bar{width:56px;height:3px;background:linear-gradient(90deg,var(--green),transparent);margin:24px 0}
+.reveal{opacity:0}.reveal.r-up{transform:translateY(50px)}.reveal.r-left{transform:translateX(-50px)}.reveal.r-right{transform:translateX(50px)}
+.reveal.visible{opacity:1;transform:none;transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal.d1.visible{transition-delay:.1s}.reveal.d2.visible{transition-delay:.2s}.reveal.d3.visible{transition-delay:.3s}
+.ripple-btn{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.3);transform:scale(0);animation:rippleAnim .7s linear;pointer-events:none}
+@keyframes rippleAnim{to{transform:scale(4.5);opacity:0}}
+#toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:var(--white);padding:14px 28px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;z-index:99999;opacity:0;transition:all .5s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 40px rgba(0,0,0,.25);pointer-events:none;border-left:3px solid var(--green)}
+
+/* ── CONTACT HERO ── */
+.contact-hero{position:relative;background:var(--navy);padding:88px 64px 72px;overflow:hidden}
+.contact-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(46,184,124,.14),transparent 60%);pointer-events:none}
+.wm{position:absolute;right:-40px;top:50%;transform:translateY(-50%);font-family:'Cormorant Garamond',serif;font-size:clamp(100px,16vw,200px);font-weight:700;color:rgba(255,255,255,.03);pointer-events:none;white-space:nowrap;letter-spacing:-8px;animation:wmDrift 18s ease-in-out infinite alternate}
+@keyframes wmDrift{0%{transform:translateY(-50%) translateX(0)}100%{transform:translateY(-52%) translateX(-40px)}}
+.contact-hero-inner{position:relative;z-index:1;max-width:600px}
+.contact-hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(40px,5.5vw,64px);font-weight:700;color:var(--white);letter-spacing:-1.5px;line-height:1.08;margin-bottom:18px;animation:titleIn 1s .2s cubic-bezier(.16,1,.3,1) both}
+@keyframes titleIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.contact-hero h1 em{font-style:normal;color:var(--green)}
+.contact-hero p{font-size:16px;color:rgba(255,255,255,.6);line-height:1.8;animation:titleIn .8s .5s cubic-bezier(.16,1,.3,1) both}
+
+/* ── MAIN CONTACT SECTION ── */
+.contact-sec{padding:88px 0;background:var(--paper)}
+.contact-grid{display:grid;grid-template-columns:420px 1fr;gap:72px;align-items:start}
+.contact-info{position:sticky;top:100px}
+.ci-items{display:flex;flex-direction:column;gap:16px;margin-bottom:36px}
+.ci-item{display:flex;align-items:flex-start;gap:18px;padding:22px;background:var(--white);border:1px solid var(--border);border-radius:12px;transition:border-color .3s,box-shadow .3s,transform .3s;overflow:hidden;position:relative}
+.ci-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green);transform:scaleY(0);transform-origin:bottom;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.ci-item:hover{border-color:rgba(46,184,124,.4);box-shadow:0 12px 36px rgba(0,0,0,.08);transform:translateX(6px)}
+.ci-item:hover::before{transform:scaleY(1)}
+.ci-ico{width:46px;height:46px;border-radius:10px;background:var(--green-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .4s cubic-bezier(.34,1.56,.64,1),background .3s}
+.ci-item:hover .ci-ico{transform:scale(1.15) rotate(-8deg);background:rgba(46,184,124,.25)}
+.ci-ico svg{width:20px;height:20px;stroke:var(--green);fill:none;stroke-width:2}
+.ci-text h4{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.ci-text p{font-size:13px;color:var(--muted);line-height:1.6}
+.ci-text a{color:var(--green);text-decoration:none;font-weight:600}
+.socials h4{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:var(--muted);margin-bottom:14px}
+.soc-btns{display:flex;gap:10px;flex-wrap:wrap}
+.soc-btn{background:var(--white);border:1.5px solid var(--border);border-radius:8px;padding:10px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;color:var(--navy);cursor:none;transition:all .25s;position:relative;overflow:hidden}
+.soc-btn::before{content:'';position:absolute;inset:0;background:var(--navy);transform:translateY(100%);transition:transform .3s cubic-bezier(.77,0,.175,1)}
+.soc-btn:hover{color:var(--white);border-color:var(--navy)}
+.soc-btn:hover::before{transform:translateY(0)}
+.soc-btn span{position:relative;z-index:1}
+.office-card{margin-top:28px;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.office-card img{width:100%;height:160px;object-fit:cover;display:block;filter:brightness(.85);transition:transform .5s,filter .5s}
+.office-card:hover img{transform:scale(1.06);filter:brightness(.95)}
+.office-info{padding:18px 20px;background:var(--white)}
+.office-info h4{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.office-info p{font-size:13px;color:var(--muted)}
+
+/* ── FORM ── */
+.form-card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:48px;box-shadow:0 8px 40px rgba(0,0,0,.06)}
+.form-card h3{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.form-card>p{font-size:14px;color:var(--muted);margin-bottom:32px;line-height:1.7}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fg{margin-bottom:20px;position:relative}
+.fg label{display:block;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px;transition:color .2s}
+.fg:focus-within label{color:var(--green)}
+.fg input,.fg select,.fg textarea{width:100%;padding:13px 16px;background:var(--paper);border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--navy);outline:none;transition:border-color .25s,box-shadow .25s,background .2s;cursor:none}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(46,184,124,.12);background:var(--white)}
+.fg textarea{resize:vertical;min-height:130px}
+.fg select{cursor:pointer}
+.submit-btn{width:100%;padding:16px;background:var(--navy);color:var(--white);border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:none;position:relative;overflow:hidden;transition:transform .2s}
+.submit-btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--green),var(--green-dark));opacity:0;transition:opacity .3s}
+.submit-btn:hover::before{opacity:1}
+.submit-btn:active{transform:scale(.98)}
+.submit-btn span{position:relative;z-index:1}
+.urgent-box{margin-top:28px;background:linear-gradient(135deg,rgba(46,184,124,.08),rgba(46,184,124,.04));border:1.5px solid rgba(46,184,124,.3);border-radius:12px;padding:24px;display:flex;gap:16px;align-items:flex-start}
+.urgent-ico{width:40px;height:40px;background:var(--green);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.urgent-ico svg{width:18px;height:18px;stroke:var(--white);fill:none;stroke-width:2}
+.urgent-body h4{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;color:var(--navy);margin-bottom:5px}
+.urgent-body p{font-size:13px;color:var(--muted);line-height:1.65}
+.urgent-body a{color:var(--green);font-weight:700;text-decoration:none}
+
+footer{background:#060d14;padding:72px 64px 0}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.06)}
+.foot-logo{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--white)}
+.foot-logo span{color:var(--green)}
+.foot-desc{font-size:13px;color:rgba(255,255,255,.35);line-height:1.8;max-width:270px;margin-top:12px}
+.fpill{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;padding:7px 14px;border-radius:50px;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.45);cursor:none;background:transparent;margin-right:8px;margin-top:18px;display:inline-block;transition:all .3s}
+.fpill:hover{border-color:var(--green);color:var(--green)}
+footer h4{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:rgba(255,255,255,.4);margin-bottom:18px}
+footer ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+footer ul li{font-size:13px;color:rgba(255,255,255,.4);cursor:none;transition:color .2s,transform .2s;display:inline-block}
+footer ul li:hover{color:var(--white);transform:translateX(4px)}
+.foot-bottom{padding:20px 0;display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.2)}
+
+@media(max-width:900px){
+  body{cursor:auto}#cursor,#cursor-ring{display:none}
+  nav{padding:0 20px}.nav-links{display:none}
+  .contact-hero,.contact-sec{padding:56px 20px}
+  .contact-grid{grid-template-columns:1fr}.contact-info{position:static}
+  .form-row{grid-template-columns:1fr}
+  .container{padding:0 20px}
+  footer,.foot-grid{padding:36px 20px;grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="cursor"></div><div id="cursor-ring"></div><div id="progress-bar"></div>
+
+<nav id="mainNav">
+  <a class="nav-logo" href="index.html">Conne<span>to</span></a>
+  <div class="nav-links">
+    <a href="index.html">Home</a><a href="about.html">About</a>
+    <a href="contact.html" class="active">Contact</a><a href="signin.html">Sign In</a>
+    <button class="nav-btn ripple-btn" onclick="location.href='signup.html'"><span>Get Started</span></button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <div class="contact-hero">
+    <div class="wm">CONTACT</div>
+    <div class="contact-hero-inner">
+      <span class="tag">Get in Touch</span>
+      <h1>We'd Love to<br><em>Hear From You</em></h1>
+      <p>Whether you're a student with questions, a company exploring partnerships, or just someone curious about what we're building — reach out. We respond within 24 hours.</p>
+    </div>
+  </div>
+
+  <section class="contact-sec">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-info reveal r-left">
+          <span class="tag">Contact Details</span>
+          <h2 style="font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:700;color:var(--navy);margin-bottom:28px;line-height:1.1">Reach Us<br>Anytime</h2>
+          <div class="ci-items">
+            <div class="ci-item">
+              <div class="ci-ico"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+              <div class="ci-text"><h4>Email Us</h4><p><a href="mailto:hello@conneto.in">hello@conneto.in</a><br>Typical response within 24 hours</p></div>
+            </div>
+            <div class="ci-item">
+              <div class="ci-ico"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+              <div class="ci-text"><h4>Call Us</h4><p>+91 98765 43210<br>Mon–Fri, 9 AM – 6 PM IST</p></div>
+            </div>
+            <div class="ci-item">
+              <div class="ci-ico"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+              <div class="ci-text"><h4>Location</h4><p>Bengaluru, Karnataka, India<br>Remote-first team</p></div>
+            </div>
+            <div class="ci-item">
+              <div class="ci-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+              <div class="ci-text"><h4>Partnerships</h4><p><a href="mailto:partners@conneto.in">partners@conneto.in</a><br>For company and college tie-ups</p></div>
+            </div>
+          </div>
+          <div class="socials">
+            <h4>Follow Us</h4>
+            <div class="soc-btns">
+              <button class="soc-btn"><span>LinkedIn</span></button>
+              <button class="soc-btn"><span>Instagram</span></button>
+              <button class="soc-btn"><span>Twitter / X</span></button>
+            </div>
+          </div>
+          <div class="office-card">
+            <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&auto=format&fit=crop&q=80" alt="Office">
+            <div class="office-info"><h4>Bengaluru HQ</h4><p>Koramangala, Bengaluru — 560034</p></div>
+          </div>
+        </div>
+
+        <div class="form-card reveal r-right">
+          <h3>Send Us a Message</h3>
+          <p>Fill in the details below and our team will get back to you within one business day.</p>
+          <div class="form-row">
+            <div class="fg"><label>First Name *</label><input type="text" id="fname" placeholder="Riya"></div>
+            <div class="fg"><label>Last Name *</label><input type="text" id="lname" placeholder="Sharma"></div>
+          </div>
+          <div class="fg"><label>Email Address *</label><input type="email" id="email" placeholder="riya@college.edu"></div>
+          <div class="fg"><label>Phone Number</label><input type="tel" id="phone" placeholder="+91 98765 43210"></div>
+          <div class="fg">
+            <label>Subject *</label>
+            <select id="subject">
+              <option value="">Select a topic...</option>
+              <option>General Enquiry</option>
+              <option>Student Support</option>
+              <option>Company Onboarding</option>
+              <option>Partnership Proposal</option>
+              <option>Report an Issue</option>
+              <option>Press / Media</option>
+            </select>
+          </div>
+          <div class="fg"><label>Your Message *</label><textarea id="message" placeholder="Tell us how we can help..."></textarea></div>
+          <button class="submit-btn ripple-btn" onclick="handleSubmit()"><span>Send Message →</span></button>
+          <div class="urgent-box">
+            <div class="urgent-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></div>
+            <div class="urgent-body">
+              <h4>Urgent Support?</h4>
+              <p>If your issue is time-sensitive, email us directly at <a href="mailto:support@conneto.in">support@conneto.in</a> and mention URGENT in the subject line. We prioritise these within 2 hours.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-grid">
+      <div><div class="foot-logo">Conne<span>to</span></div><p class="foot-desc">India's centralised internship portal connecting students with companies across every industry.</p><span class="fpill">LinkedIn</span><span class="fpill">Instagram</span><span class="fpill">Twitter</span></div>
+      <div><h4>Platform</h4><ul><li>Browse Internships</li><li>Post Internship</li><li>Student Profiles</li></ul></div>
+      <div><h4>Company</h4><ul><li onclick="location.href='index.html'">Home</li><li onclick="location.href='about.html'">About</li><li>Blog</li></ul></div>
+      <div><h4>Legal</h4><ul><li>Privacy Policy</li><li>Terms of Service</li></ul></div>
+    </div>
+    <div class="foot-bottom"><span>© 2025 Conneto Technologies Pvt. Ltd.</span><span>Made in India</span></div>
+  </footer>
+</div>
+<div id="toast"></div>
+
+<script>
+// CURSOR
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'});
+(function a(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(a)})();
+// PROGRESS
+const pb=document.getElementById('progress-bar'),nav=document.getElementById('mainNav');
+window.addEventListener('scroll',()=>{pb.style.width=(window.scrollY/(document.documentElement.scrollHeight-window.innerHeight)*100)+'%';nav.classList.toggle('scrolled',window.scrollY>20)});
+// REVEAL
+const ro=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('visible')}),{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+// RIPPLE
+document.addEventListener('click',e=>{const btn=e.target.closest('.ripple-btn');if(!btn)return;const r=btn.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement('span');sp.className='ripple';sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;btn.appendChild(sp);setTimeout(()=>sp.remove(),750)});
+// TOAST
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';clearTimeout(window._tt);window._tt=setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(80px)'},3500)}
+// FORM SUBMIT
+function handleSubmit(){
+  const fname=document.getElementById('fname').value.trim();
+  const lname=document.getElementById('lname').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const subject=document.getElementById('subject').value;
+  const message=document.getElementById('message').value.trim();
+  if(!fname||!lname){showToast('Please enter your full name.');return}
+  if(!email||!/\S+@\S+\.\S+/.test(email)){showToast('Please enter a valid email address.');return}
+  if(!subject){showToast('Please select a subject.');return}
+  if(!message||message.length<10){showToast('Please enter a message (min 10 characters).');return}
+  document.querySelector('.submit-btn span').textContent='Message Sent ✓';
+  document.querySelector('.submit-btn').style.background='var(--green)';
+  showToast('Thank you! We will get back to you within 24 hours.');
+  setTimeout(()=>{document.querySelector('.submit-btn span').textContent='Send Message →';document.querySelector('.submit-btn').style.background=''},4000);
+}
+// INPUT ANIMATION
+document.querySelectorAll('.fg input,.fg select,.fg textarea').forEach(inp=>{
+  inp.addEventListener('focus',()=>inp.closest('.fg').querySelector('label').style.color='var(--green)');
+  inp.addEventListener('blur',()=>inp.closest('.fg').querySelector('label').style.color='');
+});
+</script>
+</body>
+</html>

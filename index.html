@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conneto — Connecting Talent with Opportunity</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #2EB87C; --green-dark: #1f9c66; --green-light: rgba(46,184,124,0.1);
+  --navy: #0D1B2A; --ink: #1a1a2e; --paper: #F8F7F4;
+  --white: #ffffff; --muted: #6b7280; --border: #e5e2da;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: 'DM Sans', sans-serif; background: var(--paper); color: var(--ink); overflow-x: hidden; cursor: none; }
+h1,h2,h3 { font-family: 'Cormorant Garamond', serif; }
+
+#cursor { position:fixed;width:12px;height:12px;background:var(--green);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .3s,height .3s;mix-blend-mode:multiply; }
+#cursor-ring { position:fixed;width:40px;height:40px;border:1.5px solid rgba(46,184,124,0.5);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:width .45s cubic-bezier(.23,1,.32,1),height .45s cubic-bezier(.23,1,.32,1),background .3s,border-color .3s; }
+body:has(button:hover) #cursor, body:has(a:hover) #cursor { width:8px;height:8px; }
+body:has(button:hover) #cursor-ring, body:has(a:hover) #cursor-ring { width:60px;height:60px;background:rgba(46,184,124,.06);border-color:var(--green); }
+#progress-bar { position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--green),#7ee8a2);width:0%;z-index:9999;box-shadow:0 0 12px rgba(46,184,124,.6);transition:width .1s linear; }
+body::after { content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.022;pointer-events:none;z-index:9000; }
+
+nav { position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:0 64px;height:72px;background:rgba(248,247,244,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:box-shadow .3s; }
+nav.scrolled { box-shadow:0 4px 32px rgba(0,0,0,.08); }
+.nav-logo { font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:700;color:var(--navy);cursor:pointer;text-decoration:none;position:relative;overflow:hidden; }
+.nav-logo span { color:var(--green); }
+.nav-logo::after { content:attr(data-text);position:absolute;left:0;top:0;color:var(--green);clip-path:inset(0 100% 0 0);transition:clip-path .4s cubic-bezier(.77,0,.175,1); }
+.nav-logo:hover::after { clip-path:inset(0 0% 0 0); }
+.nav-links { display:flex;align-items:center;gap:36px; }
+.nav-links a { font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;opacity:.6;transition:opacity .2s;position:relative; }
+.nav-links a::after { content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--green);transition:width .3s cubic-bezier(.77,0,.175,1); }
+.nav-links a:hover, .nav-links a.active { opacity:1; }
+.nav-links a:hover::after, .nav-links a.active::after { width:100%; }
+.nav-btn { background:var(--navy);color:var(--white);padding:10px 26px;border-radius:6px;font-size:14px;font-weight:700;border:none;cursor:pointer;position:relative;overflow:hidden; }
+.nav-btn::before { content:'';position:absolute;inset:0;background:var(--green);transform:scaleX(0);transform-origin:right;transition:transform .35s cubic-bezier(.77,0,.175,1); }
+.nav-btn span { position:relative;z-index:1; }
+.nav-btn:hover::before { transform:scaleX(1);transform-origin:left; }
+
+.container { max-width:1200px;margin:0 auto;padding:0 64px; }
+.sec { padding:96px 0; }
+.tag { font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:var(--green);margin-bottom:16px;display:block; }
+.sh { font-family:'Cormorant Garamond',serif;font-size:clamp(34px,4vw,52px);font-weight:700;color:var(--navy);letter-spacing:-.5px;line-height:1.1;margin-bottom:16px; }
+.ss { font-size:16px;color:var(--muted);line-height:1.8;max-width:540px;font-weight:500; }
+.green-bar { width:56px;height:3px;background:linear-gradient(90deg,var(--green),transparent);margin:24px 0; }
+.reveal { opacity:0; }
+.reveal.r-up { transform:translateY(50px); }
+.reveal.r-left { transform:translateX(-50px); }
+.reveal.r-right { transform:translateX(50px); }
+.reveal.visible { opacity:1;transform:none;transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1); }
+.reveal.d1.visible{transition-delay:.1s}.reveal.d2.visible{transition-delay:.2s}.reveal.d3.visible{transition-delay:.3s}.reveal.d4.visible{transition-delay:.4s}
+.ripple-btn { position:relative;overflow:hidden; }
+.ripple { position:absolute;border-radius:50%;background:rgba(255,255,255,.3);transform:scale(0);animation:rippleAnim .7s linear;pointer-events:none; }
+@keyframes rippleAnim { to{transform:scale(4.5);opacity:0} }
+
+.btn-d { background:var(--navy);color:var(--white);padding:13px 30px;border-radius:6px;font-size:14px;font-weight:700;border:none;cursor:none;display:inline-block;position:relative;overflow:hidden;transition:all .25s; }
+.btn-d::after { content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--green),var(--green-dark));opacity:0;transition:opacity .3s; }
+.btn-d:hover::after { opacity:1; }
+.btn-d span { position:relative;z-index:1; color:var(--white); }
+.btn-o { background:transparent;color:var(--navy);padding:12px 30px;border-radius:6px;font-size:14px;font-weight:700;border:2px solid var(--navy);cursor:none;display:inline-block;position:relative;overflow:hidden;transition:all .3s; }
+.btn-o::before { content:'';position:absolute;inset:0;background:var(--navy);transform:translateY(100%);transition:transform .35s cubic-bezier(.77,0,.175,1); }
+.btn-o:hover { color:var(--white); }
+.btn-o:hover::before { transform:translateY(0); }
+.btn-o span { position:relative;z-index:1; }
+.btn-w { background:var(--white);color:var(--navy);padding:14px 34px;border-radius:6px;font-size:14px;font-weight:700;border:none;cursor:none;position:relative;overflow:hidden;transition:all .25s; }
+.btn-w::before { content:'';position:absolute;inset:0;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.77,0,.175,1); }
+.btn-w:hover { color:var(--white); }
+.btn-w:hover::before { transform:scaleX(1); }
+.btn-w span { position:relative;z-index:1; }
+.btn-ghost { background:transparent;color:rgba(255,255,255,.7);padding:13px 30px;border-radius:6px;font-size:14px;font-weight:700;border:1.5px solid rgba(255,255,255,.25);cursor:none;transition:all .2s; }
+.btn-ghost:hover { border-color:rgba(255,255,255,.6);color:var(--white); }
+
+/* HERO */
+.hero { position:relative;min-height:calc(100vh - 72px);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:72px;padding:80px 64px;overflow:hidden;margin-top:72px; }
+.hero::after { content:'';position:absolute;top:0;right:0;width:50%;height:100%;background:linear-gradient(160deg,#edf8f3,#f0faf6);z-index:0;animation:heroBgShift 8s ease-in-out infinite alternate; }
+@keyframes heroBgShift { 0%{transform:skewX(0) scaleX(1)}100%{transform:skewX(-1deg) scaleX(1.02)} }
+.hero-mesh { position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 20% 50%,rgba(46,184,124,.1) 0%,transparent 55%),radial-gradient(ellipse at 80% 20%,rgba(13,27,42,.07) 0%,transparent 50%); }
+.hero-grid { position:absolute;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(46,184,124,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(46,184,124,.05) 1px,transparent 1px);background-size:72px 72px;animation:gridDrift 25s linear infinite; }
+@keyframes gridDrift { 0%{transform:translateX(0) translateY(0)}100%{transform:translateX(72px) translateY(72px)} }
+.hero-orb { position:absolute;border-radius:50%;pointer-events:none;z-index:0;filter:blur(60px);animation:orbFloat ease-in-out infinite; }
+@keyframes orbFloat { 0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.1)}66%{transform:translate(-25px,20px) scale(.93)} }
+.hero-orb-1 { width:500px;height:500px;background:radial-gradient(circle,rgba(46,184,124,.15),transparent);top:-120px;left:-120px;animation-duration:14s; }
+.hero-orb-2 { width:350px;height:350px;background:radial-gradient(circle,rgba(13,27,42,.09),transparent);bottom:80px;left:280px;animation-duration:18s;animation-delay:4s; }
+.hero-orb-3 { width:280px;height:280px;background:radial-gradient(circle,rgba(46,184,124,.08),transparent);top:60%;right:10%;animation-duration:22s;animation-delay:2s; }
+.hero-particles { position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none; }
+.hp { position:absolute;border-radius:50%;background:var(--green);opacity:0;animation:hpFloat ease-in-out infinite; }
+@keyframes hpFloat { 0%{opacity:0;transform:translateY(0) scale(0)}10%{opacity:.5;transform:translateY(-30px) scale(1) rotate(45deg)}90%{opacity:.1}100%{opacity:0;transform:translateY(-140px) scale(.4) rotate(180deg)} }
+.hero-left { position:relative;z-index:1; }
+.hero-eyebrow { display:inline-flex;align-items:center;gap:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:var(--green-dark);border:1px solid rgba(46,184,124,.4);background:rgba(46,184,124,.08);padding:6px 16px;border-radius:4px;margin-bottom:28px;animation:eyebrowIn .7s .2s cubic-bezier(.16,1,.3,1) both; }
+@keyframes eyebrowIn { from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)} }
+.hero-dot { width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)} }
+.hero h1 { font-family:'Cormorant Garamond',serif;font-size:clamp(46px,5.5vw,74px);font-weight:700;line-height:1.04;letter-spacing:-1.5px;color:var(--navy);margin-bottom:22px; }
+.hero h1 em { font-style:normal;color:var(--green); }
+.hero h1 .wr { display:inline-block;animation:word3D .7s cubic-bezier(.16,1,.3,1) both; }
+.hero h1 .wr:nth-child(1){animation-delay:.25s}.hero h1 .wr:nth-child(2){animation-delay:.4s}.hero h1 .wr:nth-child(3){animation-delay:.55s}.hero h1 .wr:nth-child(4){animation-delay:.7s}
+@keyframes word3D { from{opacity:0;transform:translateY(40px) rotateX(-30deg);filter:blur(4px)}to{opacity:1;transform:translateY(0) rotateX(0);filter:blur(0)} }
+.hero-sub { font-size:17px;color:var(--muted);line-height:1.78;max-width:460px;margin-bottom:40px;animation:fadeUp .8s .9s cubic-bezier(.16,1,.3,1) both;font-weight:500; }
+.hero-btns { display:flex;gap:14px;flex-wrap:wrap;animation:fadeUp .8s 1.05s cubic-bezier(.16,1,.3,1) both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)} }
+
+.hero-right { position:relative;z-index:1;border-radius:16px;overflow:hidden;box-shadow:0 32px 90px rgba(13,27,42,.22);animation:imgReveal 1s .3s cubic-bezier(.16,1,.3,1) both; }
+@keyframes imgReveal { from{opacity:0;transform:translateX(40px) scale(.96);clip-path:inset(0 0 0 100%)}to{opacity:1;transform:translateX(0) scale(1);clip-path:inset(0 0 0 0%)} }
+.hero-right img { width:100%;height:500px;object-fit:cover;display:block;filter:brightness(.88);transition:transform 1s cubic-bezier(.16,1,.3,1); }
+.hero-right:hover img { transform:scale(1.06); }
+.hero-right::before { content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(46,184,124,.15),transparent 60%);z-index:2;opacity:0;transition:opacity .5s; }
+.hero-right:hover::before { opacity:1; }
+.hero-caption { position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(13,27,42,.9),transparent);padding:40px 28px 26px;color:var(--white);z-index:4; }
+.hero-caption h3 { font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;margin-bottom:4px; }
+.hero-caption p { font-size:13px;opacity:.65;font-weight:500; }
+.stats-row { grid-column:1/-1;position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);background:var(--white);border:1px solid var(--border);border-radius:12px;box-shadow:0 4px 32px rgba(0,0,0,.07);overflow:hidden;animation:fadeUp .8s 1.2s cubic-bezier(.16,1,.3,1) both; }
+.srow-block { padding:28px 36px;border-right:1px solid var(--border);position:relative;overflow:hidden;transition:background .4s; }
+.srow-block::after { content:'';position:absolute;inset:0;background:var(--green-light);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.77,0,.175,1); }
+.srow-block:hover::after { transform:scaleX(1); }
+.srow-block:last-child { border-right:none; }
+.srow-block h3 { font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:700;color:var(--navy);letter-spacing:-1px;position:relative;z-index:1; }
+.srow-block h3 span { color:var(--green); }
+.srow-block p { font-size:13px;color:var(--muted);font-weight:600;margin-top:2px;position:relative;z-index:1; }
+.scroll-cue { position:absolute;bottom:150px;left:64px;display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--muted);animation:fadeUp .8s 1.4s ease both;z-index:1; }
+.scroll-cue-dot { width:6px;height:10px;border:1.5px solid var(--muted);border-radius:10px;position:relative; }
+.scroll-cue-dot::after { content:'';position:absolute;top:2px;left:50%;transform:translateX(-50%);width:2px;height:3px;background:var(--muted);border-radius:1px;animation:scrollDot 1.5s ease-in-out infinite; }
+@keyframes scrollDot { 0%,100%{opacity:1;top:2px}50%{opacity:.2;top:5px} }
+.floating-badges { position:absolute;top:24px;right:-20px;display:flex;flex-direction:column;gap:10px;z-index:2; }
+.fbadge { background:var(--white);border-radius:50px;padding:8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.12);font-size:12px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:6px;white-space:nowrap; }
+.fbadge-dot { width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite; }
+.fbadge:nth-child(1){animation:fb1 5s ease-in-out infinite}.fbadge:nth-child(2){animation:fb2 6s ease-in-out infinite}.fbadge:nth-child(3){animation:fb3 7s ease-in-out infinite}
+@keyframes fb1{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes fb2{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes fb3{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* TRUSTED */
+.trusted-sec { padding:48px 0;overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:linear-gradient(135deg,#edfbf4,#f4fdf8 40%,#eaf8f2 70%,#f0fdf9);position:relative; }
+.trusted-label { text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:var(--green-dark);margin-bottom:24px;opacity:.8; }
+.trusted-logos { display:flex;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,black 10%,black 90%,transparent); }
+.trusted-track { display:flex;gap:60px;animation:trustScroll 28s linear infinite;white-space:nowrap;flex-shrink:0;padding-right:60px; }
+.trusted-track:hover { animation-play-state:paused; }
+.trusted-logo { font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--navy);opacity:.45;transition:all .3s;cursor:default;white-space:nowrap; }
+.trusted-logo:hover { opacity:1;color:var(--green-dark);transform:scale(1.1); }
+@keyframes trustScroll { 0%{transform:translateX(0)}100%{transform:translateX(-50%)} }
+
+/* HOW IT WORKS */
+.hiw-sec { background:linear-gradient(160deg,#f2fbf7,#fafffe 45%,#edf9f4 80%,#f5fdf9);position:relative; }
+.hiw-tabs { display:flex;border-bottom:2px solid var(--border);margin-bottom:52px; }
+.hiw-tab { font-size:14px;font-weight:700;padding:14px 28px;background:none;border:none;color:var(--muted);cursor:none;position:relative;transition:color .2s; }
+.hiw-tab.active { color:var(--navy); }
+.hiw-tab.active::after { content:'';position:absolute;bottom:-2px;left:0;right:0;height:2px;background:var(--green);animation:tabLine .3s ease both; }
+@keyframes tabLine { from{transform:scaleX(0)}to{transform:scaleX(1)} }
+.hiw-grid { display:none;grid-template-columns:repeat(3,1fr);gap:28px; }
+.hiw-grid.active { display:grid;animation:gridIn .5s ease both; }
+@keyframes gridIn { from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none} }
+.tilt-card { padding:40px 32px;border-radius:12px;border:1px solid var(--border);position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s;transform-style:preserve-3d;background:rgba(255,255,255,.85);backdrop-filter:blur(8px); }
+.tilt-card:hover { border-color:rgba(46,184,124,.4);box-shadow:0 24px 60px rgba(0,0,0,.1); }
+.tilt-card-glow { position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(46,184,124,.15),transparent 60%);width:200px;height:200px;pointer-events:none;transform:translate(-50%,-50%) scale(0);transition:transform .4s ease,opacity .4s ease;opacity:0; }
+.tilt-card:hover .tilt-card-glow { transform:translate(-50%,-50%) scale(1.5);opacity:1; }
+.hiw-num { font-family:'Cormorant Garamond',serif;font-size:72px;font-weight:700;color:rgba(46,184,124,.1);line-height:1;position:absolute;top:14px;right:20px;transition:color .3s,transform .3s; }
+.tilt-card:hover .hiw-num { color:rgba(46,184,124,.18);transform:scale(1.1) rotate(-5deg); }
+.hiw-ico { width:50px;height:50px;border-radius:10px;background:var(--green-light);display:flex;align-items:center;justify-content:center;margin-bottom:20px;transition:transform .4s cubic-bezier(.34,1.56,.64,1),background .3s; }
+.tilt-card:hover .hiw-ico { transform:scale(1.15) rotate(-5deg);background:rgba(46,184,124,.2); }
+.hiw-ico svg { width:22px;height:22px;stroke:var(--green);fill:none;stroke-width:2; }
+.tilt-card h3 { font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:700;color:var(--navy);margin-bottom:12px; }
+.tilt-card p { font-size:14px;color:var(--muted);line-height:1.75;font-weight:500; }
+
+/* DOMAIN */
+.dom-sec { background:var(--paper); }
+.dom-hdr { display:flex;justify-content:space-between;align-items:flex-end;gap:48px;margin-bottom:16px; }
+.dom-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:16px; }
+.dcard { background:var(--white);border:1.5px solid var(--border);border-radius:14px;padding:28px 24px;display:flex;align-items:center;gap:18px;cursor:none;position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s;transform-style:preserve-3d; }
+.dcard::before { content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(46,184,124,.06),transparent);opacity:0;transition:opacity .3s; }
+.dcard:hover { border-color:var(--green);box-shadow:0 20px 48px rgba(0,0,0,.1); }
+.dcard:hover::before { opacity:1; }
+.dico { width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .4s cubic-bezier(.34,1.56,.64,1); }
+.dcard:hover .dico { transform:scale(1.18) rotate(-8deg); }
+.dico svg { width:22px;height:22px; }
+.dinfo h3 { font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--navy);margin-bottom:4px; }
+.dinfo p { font-size:12px;color:var(--muted);line-height:1.5;font-weight:500; }
+.dbadge { font-size:11px;font-weight:700;color:var(--green-dark);background:var(--green-light);padding:5px 10px;border-radius:20px;white-space:nowrap;border:1px solid rgba(46,184,124,.2);flex-shrink:0;transition:background .3s,color .3s; }
+.dcard:hover .dbadge { background:var(--green);color:var(--white); }
+
+/* Browse All Internships Button — text always visible */
+.browse-all-btn {
+  width:100%;padding:14px;background:var(--navy);color:var(--white);border:none;border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;cursor:none;
+  position:relative;overflow:hidden;transition:transform .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.browse-all-btn::before {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--green),var(--green-dark));
+  opacity:0;transition:opacity .3s;
+}
+.browse-all-btn:hover::before { opacity:1; }
+.browse-all-btn span { position:relative;z-index:1;color:var(--white); }
+.browse-all-btn:active { transform:scale(.98); }
+
+/* FEATURES */
+.feat-sec { background:var(--navy);padding:96px 0;position:relative;overflow:hidden; }
+.feat-sec::before { content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(46,184,124,.12),transparent 60%);pointer-events:none; }
+.feat-constellation { position:absolute;inset:0;pointer-events:none;overflow:hidden; }
+.feat-dot { position:absolute;border-radius:50%;background:rgba(46,184,124,.4);animation:dotTwinkle ease-in-out infinite; }
+@keyframes dotTwinkle { 0%,100%{opacity:.2;transform:scale(1)}50%{opacity:.8;transform:scale(1.5)} }
+.feat-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:56px; }
+.feat-card { background:rgba(255,255,255,.04);padding:40px 34px;border:1px solid rgba(255,255,255,.06);transition:background .4s,transform .4s;position:relative;overflow:hidden; }
+.feat-card::before { content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--green),transparent);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.77,0,.175,1); }
+.feat-card:hover { background:rgba(46,184,124,.1);transform:translateY(-6px); }
+.feat-card:hover::before { transform:scaleX(1); }
+.feat-ico { width:46px;height:46px;border-radius:10px;border:1px solid rgba(46,184,124,.4);display:flex;align-items:center;justify-content:center;margin-bottom:20px;transition:all .4s cubic-bezier(.34,1.56,.64,1); }
+.feat-card:hover .feat-ico { background:rgba(46,184,124,.2);border-color:var(--green);transform:scale(1.15) rotate(-6deg); }
+.feat-ico svg { width:20px;height:20px;stroke:var(--green);fill:none;stroke-width:2; }
+.feat-card h3 { font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--white);margin-bottom:10px; }
+.feat-card p { font-size:14px;color:rgba(255,255,255,.5);line-height:1.75;font-weight:500; }
+
+/* WHY */
+.why-sec { background:var(--paper); }
+.why-grid { display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center; }
+.why-img-wrap { border-radius:14px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.16);position:relative; }
+.why-img-wrap img { width:100%;height:480px;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.16,1,.3,1); }
+.why-img-wrap:hover img { transform:scale(1.05); }
+.why-float { position:absolute;bottom:28px;left:28px;background:var(--white);border-radius:10px;padding:16px 22px;box-shadow:0 8px 40px rgba(0,0,0,.16);animation:floatBob 4s ease-in-out infinite; }
+@keyframes floatBob { 0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)} }
+.why-float h4 { font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--navy); }
+.why-float p { font-size:12px;color:var(--muted);font-weight:600; }
+.why-item { display:flex;gap:20px;padding:24px 0;border-bottom:1px solid var(--border);align-items:flex-start;transition:padding-left .3s;position:relative;cursor:default; }
+.why-item::before { content:'';position:absolute;left:-20px;top:50%;width:3px;height:0;background:var(--green);transform:translateY(-50%);transition:height .3s ease;border-radius:2px; }
+.why-item:hover { padding-left:12px; }
+.why-item:hover::before { height:50%; }
+.why-item:last-child { border-bottom:none; }
+.wnum { font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:700;color:var(--green);line-height:1;flex-shrink:0;width:40px;transition:transform .3s; }
+.why-item:hover .wnum { transform:scale(1.15); }
+.witem h4 { font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--navy);margin-bottom:6px; }
+.witem p { font-size:14px;color:var(--muted);line-height:1.7;font-weight:500; }
+
+/* STATS BAND */
+.stats-band { background:var(--navy);position:relative;overflow:hidden; }
+.stats-band::before { content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:1000px;height:400px;background:radial-gradient(ellipse,rgba(46,184,124,.11) 0%,transparent 70%);pointer-events:none; }
+.stats-inner { display:grid;grid-template-columns:repeat(3,1fr); }
+.stb { padding:68px 56px;border-right:1px solid rgba(255,255,255,.07);position:relative;transition:background .4s;cursor:default;overflow:hidden; }
+.stb:last-child { border-right:none; }
+.stb:hover { background:rgba(46,184,124,.08); }
+.stb::after { content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--green),transparent);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.77,0,.175,1); }
+.stb:hover::after { transform:scaleX(1); }
+.stb-num { font-family:'Cormorant Garamond',serif;font-size:84px;font-weight:700;color:var(--white);letter-spacing:-4px;line-height:1;margin-bottom:18px; }
+.stb-num em { font-style:normal;color:var(--green); }
+.stb-label { font-size:16px;font-weight:700;color:var(--white);line-height:1.4;margin-bottom:8px; }
+.stb-sub { font-size:12px;font-weight:600;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1.8px; }
+
+/* FAQ */
+.faq-sec { background:var(--white); }
+.faq-grid { display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:start;margin-top:56px; }
+.faq-left p { font-size:15px;color:var(--muted);line-height:1.8;margin-bottom:28px;font-weight:500; }
+.faq-cta { display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--green);cursor:none;border-bottom:1px solid var(--green);padding-bottom:2px;transition:gap .2s;text-decoration:none; }
+.faq-cta:hover { gap:14px; }
+.faq-item { border-bottom:1px solid var(--border);overflow:hidden; }
+.faq-item:first-child { border-top:1px solid var(--border); }
+.faq-q { display:flex;justify-content:space-between;align-items:center;padding:20px 0;cursor:none;font-size:15px;font-weight:700;color:var(--navy);gap:16px;transition:color .2s,padding-left .3s; }
+.faq-q:hover { color:var(--green);padding-left:6px; }
+.faq-icon { width:28px;height:28px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .3s,transform .4s cubic-bezier(.34,1.56,.64,1); }
+.faq-item.open .faq-icon { background:var(--green);transform:rotate(45deg); }
+.faq-icon svg { width:13px;height:13px;stroke:var(--green);fill:none;stroke-width:2.5;transition:stroke .3s; }
+.faq-item.open .faq-icon svg { stroke:var(--white); }
+.faq-a { max-height:0;overflow:hidden;transition:max-height .5s cubic-bezier(.16,1,.3,1),padding .3s ease; }
+.faq-item.open .faq-a { max-height:300px;padding-bottom:18px; }
+.faq-a p { font-size:14px;color:var(--muted);line-height:1.8;font-weight:500; }
+
+/* CTA */
+.cta-sec { background:var(--navy);padding:120px 64px;text-align:center;position:relative;overflow:hidden; }
+.cta-bg { position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1600&auto=format&fit=crop&q=70');background-size:cover;background-position:center;opacity:.1;z-index:0;animation:kenBurns 12s ease-in-out infinite alternate; }
+@keyframes kenBurns { 0%{transform:scale(1.05) translate(0,0)}100%{transform:scale(1.12) translate(-1%,1%)} }
+.cta-sec::before { content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(46,184,124,.2),transparent 60%);pointer-events:none;z-index:1; }
+.cta-sec h2 { font-family:'Cormorant Garamond',serif;font-size:clamp(38px,5vw,60px);font-weight:700;color:var(--white);letter-spacing:-1px;margin-bottom:16px;position:relative;z-index:2; }
+.cta-sec h2 em { font-style:normal;color:var(--green); }
+.cta-sec p { font-size:17px;color:rgba(255,255,255,.5);margin-bottom:40px;position:relative;z-index:2;font-weight:500; }
+.cta-btns { display:flex;gap:14px;justify-content:center;position:relative;z-index:2; }
+.cta-particle { position:absolute;border-radius:50%;background:rgba(46,184,124,.25);pointer-events:none;z-index:1;animation:ctaFloat linear infinite; }
+@keyframes ctaFloat { 0%{opacity:0;transform:translateY(100%) rotate(0deg)}10%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translateY(-100vh) rotate(720deg)} }
+
+/* FOOTER */
+footer { background:#060d14;padding:72px 64px 0; }
+.foot-grid { display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.06); }
+.foot-logo { font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--white); }
+.foot-logo span { color:var(--green); }
+.foot-desc { font-size:13px;color:rgba(255,255,255,.35);line-height:1.8;max-width:270px;margin-top:12px;font-weight:500; }
+.foot-social { display:flex;gap:8px;margin-top:20px; }
+.fpill { font-size:12px;font-weight:700;padding:7px 14px;border-radius:50px;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.45);cursor:none;background:transparent;transition:all .3s; }
+.fpill:hover { border-color:var(--green);color:var(--green);transform:translateY(-2px); }
+footer h4 { font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:2.5px;color:rgba(255,255,255,.4);margin-bottom:18px; }
+footer ul { list-style:none;display:flex;flex-direction:column;gap:10px; }
+footer ul li { font-size:13px;font-weight:500;color:rgba(255,255,255,.4);cursor:none;transition:color .2s,transform .2s;display:inline-block; }
+footer ul li:hover { color:var(--white);transform:translateX(4px); }
+.foot-bottom { padding:20px 0;display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.2); }
+#toast { position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:var(--white);padding:14px 28px;border-radius:8px;font-size:14px;font-weight:700;z-index:99999;opacity:0;transition:all .5s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 40px rgba(0,0,0,.25);pointer-events:none;border-left:3px solid var(--green); }
+
+@media(max-width:900px){
+  body{cursor:auto}#cursor,#cursor-ring{display:none}
+  nav{padding:0 20px}.nav-links{display:none}
+  .hero{grid-template-columns:1fr;padding:48px 20px}.hero::after{display:none}
+  .hero-right,.floating-badges{display:none}
+  .stats-row{grid-template-columns:1fr}.container{padding:0 20px}.sec{padding:56px 0}
+  .hiw-grid.active,.feat-grid,.dom-grid{grid-template-columns:1fr}
+  .why-grid{grid-template-columns:1fr}.why-img-wrap{display:none}
+  .faq-grid{grid-template-columns:1fr}.stats-inner{grid-template-columns:1fr}
+  .cta-sec{padding:60px 20px}.scroll-cue{display:none}
+  footer,.foot-grid{padding:36px 20px;grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="progress-bar"></div>
+
+<nav id="mainNav">
+  <a class="nav-logo" data-text="Conneto" href="index.html">Conne<span>to</span></a>
+  <div class="nav-links">
+    <a href="index.html" class="active">Home</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="signin.html">Sign In</a>
+    <button class="nav-btn ripple-btn" onclick="location.href='signup.html'"><span>Get Started</span></button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-mesh"></div><div class="hero-grid"></div>
+  <div class="hero-orb hero-orb-1"></div><div class="hero-orb hero-orb-2"></div><div class="hero-orb hero-orb-3"></div>
+  <div class="hero-particles" id="heroParticles"></div>
+  <div class="hero-left">
+    <div class="hero-eyebrow"><div class="hero-dot"></div> <strong>India's Internship Platform</strong></div>
+    <h1><span class="wr">Connecting</span><br><span class="wr"><em>Talent</em></span> <span class="wr">with</span><br><span class="wr">Opportunity</span></h1>
+    <p class="hero-sub">Find internships. <strong>Hire interns.</strong> Build the future. Conneto is the centralised platform where <strong>ambitious students</strong> discover careers and <strong>forward-thinking companies</strong> discover talent.</p>
+    <div class="hero-btns">
+      <button class="btn-d ripple-btn" onclick="location.href='signup.html'"><span>Find Internships</span></button>
+      <button class="btn-o" onclick="location.href='signup.html'"><span>Post Internship</span></button>
+    </div>
+  </div>
+  <div class="hero-right">
+    <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=900&auto=format&fit=crop&q=80" alt="Team collaborating">
+    <div class="hero-caption"><h3>Where Careers Begin</h3><p>Join <strong>1,000+ students</strong> already placed through Conneto</p></div>
+    <div class="floating-badges">
+      <div class="fbadge"><div class="fbadge-dot"></div> <strong>124 Tech Roles</strong></div>
+      <div class="fbadge"><div class="fbadge-dot"></div> <strong>200+ Companies</strong></div>
+      <div class="fbadge"><div class="fbadge-dot"></div> <strong>Free for Students</strong></div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="srow-block"><h3><span class="count-up" data-target="1000">0</span><span>+</span></h3><p><strong>Students Registered</strong></p></div>
+    <div class="srow-block"><h3><span class="count-up" data-target="200">0</span><span>+</span></h3><p><strong>Partner Companies</strong></p></div>
+    <div class="srow-block"><h3><span class="count-up" data-target="500">0</span><span>+</span></h3><p><strong>Internships Posted</strong></p></div>
+  </div>
+  <div class="scroll-cue"><div class="scroll-cue-dot"></div> <strong>Scroll to explore</strong></div>
+</section>
+
+<section class="trusted-sec">
+  <div class="container" style="position:relative;z-index:1">
+    <p class="trusted-label"><strong>Trusted by students from colleges across India</strong></p>
+    <div class="trusted-logos">
+      <div class="trusted-track">
+        <div class="trusted-logo">VIT Vellore</div><div class="trusted-logo">BITS Pilani</div><div class="trusted-logo">NIT Trichy</div><div class="trusted-logo">PESIT Bangalore</div><div class="trusted-logo">MIT Pune</div><div class="trusted-logo">Amity University</div><div class="trusted-logo">SRM Chennai</div><div class="trusted-logo">Manipal Institute</div><div class="trusted-logo">IIIT Hyderabad</div><div class="trusted-logo">Symbiosis Pune</div>
+        <div class="trusted-logo">VIT Vellore</div><div class="trusted-logo">BITS Pilani</div><div class="trusted-logo">NIT Trichy</div><div class="trusted-logo">PESIT Bangalore</div><div class="trusted-logo">MIT Pune</div><div class="trusted-logo">Amity University</div><div class="trusted-logo">SRM Chennai</div><div class="trusted-logo">Manipal Institute</div><div class="trusted-logo">IIIT Hyderabad</div><div class="trusted-logo">Symbiosis Pune</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec hiw-sec">
+  <div class="container" style="position:relative;z-index:1">
+    <span class="tag reveal r-up"><strong>Process</strong></span>
+    <div class="sh reveal r-up d1">How Conneto Works</div>
+    <p class="ss reveal r-up d2">A seamless <strong>three-step journey</strong> for both students and companies.</p>
+    <div class="green-bar reveal r-up d3"></div>
+    <div class="hiw-tabs reveal r-up d3">
+      <button class="hiw-tab active" onclick="hiw('student',this)">For Students</button>
+      <button class="hiw-tab" onclick="hiw('company',this)">For Companies</button>
+    </div>
+    <div id="hiw-student" class="hiw-grid active">
+      <div class="tilt-card reveal r-up"><div class="tilt-card-glow"></div><div class="hiw-num">01</div><div class="hiw-ico"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><h3>Create Your Profile</h3><p>Build a <strong>comprehensive digital profile</strong> showcasing your education, skills, academic projects, and certifications.</p></div>
+      <div class="tilt-card reveal r-up d2"><div class="tilt-card-glow"></div><div class="hiw-num">02</div><div class="hiw-ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div><h3>Apply to Internships</h3><p>Browse <strong>hundreds of verified listings</strong> and apply with a single click using your saved Conneto profile.</p></div>
+      <div class="tilt-card reveal r-up d3"><div class="tilt-card-glow"></div><div class="hiw-num">03</div><div class="hiw-ico"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><h3>Accept and Join</h3><p>Receive the offer directly in your dashboard. <strong>Accept with a single click</strong> — your internship is automatically verified.</p></div>
+    </div>
+    <div id="hiw-company" class="hiw-grid">
+      <div class="tilt-card"><div class="tilt-card-glow"></div><div class="hiw-num">01</div><div class="hiw-ico"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><h3>Post an Internship</h3><p>Create a <strong>detailed internship listing</strong>. Goes live instantly to thousands of verified students across India.</p></div>
+      <div class="tilt-card"><div class="tilt-card-glow"></div><div class="hiw-num">02</div><div class="hiw-ico"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h3>View Applications</h3><p>Access a <strong>structured recruiter dashboard</strong>. Filter by skills, CGPA, branch, and year.</p></div>
+      <div class="tilt-card"><div class="tilt-card-glow"></div><div class="hiw-num">03</div><div class="hiw-ico"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><h3>Shortlist and Hire</h3><p>Shortlist candidates and <strong>send offer letters directly</strong> within Conneto. Recorded on student profiles automatically.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec dom-sec">
+  <div class="container">
+    <div class="dom-hdr">
+      <div><span class="tag reveal r-up"><strong>Explore by Domain</strong></span><div class="sh reveal r-up d1">Internships Across<br>Every Field</div></div>
+      <p class="ss reveal r-right" style="max-width:360px;padding-bottom:6px">From <strong>engineering to design</strong>, finance to marketing — Conneto connects students with opportunities across every industry.</p>
+    </div>
+    <div class="green-bar reveal r-up"></div>
+    <div class="dom-grid">
+      <div class="dcard reveal r-up" onclick="location.href='signup.html'"><div class="dico" style="background:#e0f2fe"><svg viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><div class="dinfo"><h3>Technology</h3><p>Web Dev, App Dev, AI/ML, Data Science, Cloud</p></div><div class="dbadge"><strong>124 roles</strong></div></div>
+      <div class="dcard reveal r-up d1" onclick="location.href='signup.html'"><div class="dico" style="background:#fef9c3"><svg viewBox="0 0 24 24" fill="none" stroke="#ca8a04" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div class="dinfo"><h3>Marketing</h3><p>Digital Marketing, SEO, Content, Growth Hacking</p></div><div class="dbadge"><strong>87 roles</strong></div></div>
+      <div class="dcard reveal r-up d2" onclick="location.href='signup.html'"><div class="dico" style="background:#fce7f3"><svg viewBox="0 0 24 24" fill="none" stroke="#be185d" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><div class="dinfo"><h3>Design</h3><p>UI/UX, Graphic Design, Product Design, Branding</p></div><div class="dbadge"><strong>63 roles</strong></div></div>
+      <div class="dcard reveal r-up d1" onclick="location.href='signup.html'"><div class="dico" style="background:#dcfce7"><svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="dinfo"><h3>Finance</h3><p>Fintech, Investment, Accounting, Banking Operations</p></div><div class="dbadge"><strong>52 roles</strong></div></div>
+      <div class="dcard reveal r-up d2" onclick="location.href='signup.html'"><div class="dico" style="background:#ede9fe"><svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="dinfo"><h3>Human Resources</h3><p>Talent Acquisition, HR Ops, L&D, Culture</p></div><div class="dbadge"><strong>38 roles</strong></div></div>
+      <div class="dcard reveal r-up d3" onclick="location.href='signup.html'"><div class="dico" style="background:#ffedd5"><svg viewBox="0 0 24 24" fill="none" stroke="#c2410c" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div class="dinfo"><h3>Operations</h3><p>Business Ops, Supply Chain, Project Management</p></div><div class="dbadge"><strong>45 roles</strong></div></div>
+    </div>
+    <div style="text-align:center;margin-top:48px" class="reveal r-up">
+      <button class="browse-all-btn ripple-btn" onclick="location.href='signup.html'" style="max-width:320px;margin:0 auto">
+        <span>Browse All Internships →</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="feat-sec">
+  <div class="feat-constellation" id="featConstellation"></div>
+  <div class="container">
+    <span class="tag reveal r-up"><strong>Platform Features</strong></span>
+    <div class="sh reveal r-up d1" style="color:var(--white)">Everything You Need in One Place</div>
+    <p class="ss reveal r-up d2" style="color:rgba(255,255,255,.5)">Purpose-driven tools that make the internship experience <strong style="color:rgba(255,255,255,.75)">effortless</strong> for both sides of the table.</p>
+    <div class="feat-grid">
+      <div class="feat-card reveal r-up"><div class="feat-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><h3>Smart Profile Builder</h3><p>Students build a <strong style="color:rgba(255,255,255,.7)">structured digital profile</strong> covering education, skills, projects, and certifications.</p></div>
+      <div class="feat-card reveal r-up d1"><div class="feat-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><h3>Resume Upload</h3><p>Upload your resume once. Conneto attaches it <strong style="color:rgba(255,255,255,.7)">automatically</strong> to every application.</p></div>
+      <div class="feat-card reveal r-up d2"><div class="feat-ico"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><h3>Company Dashboard</h3><p>A <strong style="color:rgba(255,255,255,.7)">powerful recruiter interface</strong> for posting listings, managing applicants, and tracking the entire pipeline.</p></div>
+      <div class="feat-card reveal r-up d1"><div class="feat-ico"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><h3>Shortlisting System</h3><p>Companies shortlist, reject, or hold candidates with a <strong style="color:rgba(255,255,255,.7)">single click</strong>. Students get instant updates.</p></div>
+      <div class="feat-card reveal r-up d2"><div class="feat-ico"><svg viewBox="0 0 24 24"><path d="M22 8a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>Offer Acceptance Portal</h3><p>Students accept offers directly. <strong style="color:rgba(255,255,255,.7)">Accepted internships</strong> are instantly verified on their profile.</p></div>
+      <div class="feat-card reveal r-up d3"><div class="feat-ico"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><h3>Secure Authentication</h3><p><strong style="color:rgba(255,255,255,.7)">Role-based access control</strong> separates student and company accounts. All data is encrypted.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec why-sec">
+  <div class="container">
+    <div class="why-grid">
+      <div class="why-img-wrap reveal r-left" style="position:relative">
+        <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=800&auto=format&fit=crop&q=80" alt="Student with laptop">
+        <div class="why-float"><h4>96%</h4><p><strong>Student Satisfaction Rate</strong></p></div>
+      </div>
+      <div class="reveal r-right">
+        <span class="tag"><strong>Why Conneto</strong></span>
+        <div class="sh">Built Different.<br>Built Better.</div>
+        <p class="ss">We did not just build another job board. Conneto was designed specifically for the <strong>internship ecosystem in India</strong>.</p>
+        <div class="green-bar"></div>
+        <div>
+          <div class="why-item"><div class="wnum">01</div><div class="witem"><h4>Easy to Use</h4><p>An intuitive interface with <strong>no learning curve</strong> — a clear path from profile creation to placement.</p></div></div>
+          <div class="why-item"><div class="wnum">02</div><div class="witem"><h4>Fast Application Process</h4><p>Apply to any internship in <strong>under 30 seconds</strong> using your pre-built Conneto profile.</p></div></div>
+          <div class="why-item"><div class="wnum">03</div><div class="witem"><h4>Verified Companies</h4><p>Every company is <strong>verified through business registration checks</strong> before listings go live.</p></div></div>
+          <div class="why-item"><div class="wnum">04</div><div class="witem"><h4>Real-Time Notifications</h4><p>Know <strong>instantly when you are shortlisted</strong> or when your offer is ready to accept.</p></div></div>
+          <div class="why-item"><div class="wnum">05</div><div class="witem"><h4>Centralised Internship Portal</h4><p><strong>One platform</strong> handles everything — application to offer acceptance, all on Conneto.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stats-band">
+  <div class="container">
+    <div class="stats-inner">
+      <div class="stb reveal r-up"><div class="stb-num">1,000<em>+</em></div><div class="stb-label"><strong>Students Registered on the Platform</strong></div><div class="stb-sub">Growing every week</div></div>
+      <div class="stb reveal r-up d2"><div class="stb-num">200<em>+</em></div><div class="stb-label"><strong>Verified Partner Companies</strong></div><div class="stb-sub">Across 12+ industries</div></div>
+      <div class="stb reveal r-up d4"><div class="stb-num">500<em>+</em></div><div class="stb-label"><strong>Internships Posted This Year</strong></div><div class="stb-sub">Remote and in-person roles</div></div>
+    </div>
+  </div>
+</div>
+
+<section class="sec faq-sec">
+  <div class="container">
+    <div class="faq-grid">
+      <div class="faq-left reveal r-left">
+        <span class="tag"><strong>FAQ</strong></span><div class="sh">Questions<br>Answered</div><div class="green-bar"></div>
+        <p>Everything you need to know about Conneto — for both <strong>students and companies</strong>.</p>
+        <a class="faq-cta" href="contact.html">Contact our team <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+      <div class="faq-list reveal r-right">
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><strong>Is Conneto free to use for students?</strong><div class="faq-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div><div class="faq-a"><p>Yes, Conneto is <strong>completely free</strong> for students. Creating a profile, applying, receiving and accepting offers costs nothing. Companies pay a listing fee.</p></div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><strong>How do I accept an internship offer on Conneto?</strong><div class="faq-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div><div class="faq-a"><p>When a company selects you, an offer card appears on your dashboard. Click <strong>Accept Offer</strong> to confirm instantly. The internship is added to your profile as verified experience.</p></div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><strong>How are companies verified on the platform?</strong><div class="faq-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div><div class="faq-a"><p>Every company must submit their <strong>GST registration, CIN, or business incorporation documents</strong>. Our team manually reviews each application within 48 hours.</p></div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><strong>Can students from any college register?</strong><div class="faq-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div><div class="faq-a"><p>Absolutely. Conneto gives equal access to students from <strong>all institutions — including Tier-2 and Tier-3 colleges</strong> across India. Opportunity is based on merit.</p></div></div>
+        <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)"><strong>What types of internships are listed?</strong><div class="faq-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div></div><div class="faq-a"><p>Conneto lists internships across <strong>technology, marketing, finance, design, operations</strong>, and more. Both remote and in-person from startups, SMEs, and enterprises.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-sec" id="ctaSection">
+  <div class="cta-bg"></div>
+  <h2 class="reveal r-up">Ready to Start Your<br><em>Internship Journey?</em></h2>
+  <p class="reveal r-up d1">Join <strong style="color:rgba(255,255,255,.75)">thousands of students and companies</strong> already building the future on Conneto.</p>
+  <div class="cta-btns reveal r-up d2">
+    <button class="btn-w ripple-btn" onclick="location.href='signup.html'"><span>Create Account — It is Free</span></button>
+    <button class="btn-ghost" onclick="location.href='about.html'">Learn More About Conneto</button>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-grid">
+    <div><div class="foot-logo">Conne<span>to</span></div><p class="foot-desc">India's centralised internship portal connecting ambitious students with forward-thinking companies across industries and domains.</p><div class="foot-social"><button class="fpill">LinkedIn</button><button class="fpill">Instagram</button><button class="fpill">Twitter</button></div></div>
+    <div><h4>Platform</h4><ul><li>Browse Internships</li><li>Post an Internship</li><li>Student Profiles</li><li>Company Profiles</li></ul></div>
+    <div><h4>Company</h4><ul><li onclick="location.href='about.html'">About Us</li><li onclick="location.href='contact.html'">Contact</li><li>Blog</li><li>Careers</li></ul></div>
+    <div><h4>Legal</h4><ul><li>Privacy Policy</li><li>Terms of Service</li><li>Cookie Policy</li></ul></div>
+  </div>
+  <div class="foot-bottom"><span>© 2025 Conneto Technologies Pvt. Ltd. All rights reserved.</span><span>Made in India</span></div>
+</footer>
+<div id="toast"></div>
+
+<script>
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+(function animRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);})();
+const pb=document.getElementById('progress-bar'),nav=document.getElementById('mainNav');
+window.addEventListener('scroll',()=>{const s=window.scrollY,d=document.documentElement.scrollHeight-window.innerHeight;pb.style.width=(s/d*100)+'%';nav.classList.toggle('scrolled',s>20);});
+document.addEventListener('click',e=>{const b=e.target.closest('.ripple-btn');if(!b)return;const r=b.getBoundingClientRect(),sz=Math.max(r.width,r.height);const x=e.clientX-r.left-sz/2,y=e.clientY-r.top-sz/2;const rp=document.createElement('span');rp.className='ripple';rp.style.cssText=`width:${sz}px;height:${sz}px;left:${x}px;top:${y}px`;b.appendChild(rp);setTimeout(()=>rp.remove(),750);});
+const revObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:.08,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>revObs.observe(el));
+document.querySelectorAll('.tilt-card,.dcard').forEach(card=>{card.addEventListener('mousemove',e=>{const r=card.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;const dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);card.style.transform=`perspective(800px) rotateX(${-dy*8}deg) rotateY(${dx*8}deg) translateZ(4px)`;const g=card.querySelector('.tilt-card-glow');if(g){g.style.left=((e.clientX-r.left)/r.width*100)+'%';g.style.top=((e.clientY-r.top)/r.height*100)+'%';}});card.addEventListener('mouseleave',()=>{card.style.transform='';});});
+const cuObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){const el=e.target,target=parseInt(el.dataset.target),start=performance.now();(function update(now){const p=Math.min((now-start)/1800,1),eased=1-Math.pow(1-p,3);el.textContent=Math.floor(eased*target).toLocaleString();if(p<1)requestAnimationFrame(update);else el.textContent=target.toLocaleString();})(performance.now());cuObs.unobserve(el);}});},{threshold:.3});
+document.querySelectorAll('.count-up').forEach(el=>cuObs.observe(el));
+document.querySelectorAll('.btn-d,.btn-w,.nav-btn').forEach(btn=>{btn.addEventListener('mousemove',e=>{const r=btn.getBoundingClientRect();btn.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.22}px,${(e.clientY-r.top-r.height/2)*.22}px)`;});btn.addEventListener('mouseleave',()=>{btn.style.transform='';});});
+const pc=document.getElementById('heroParticles');for(let i=0;i<22;i++){const p=document.createElement('div');p.className='hp';const sz=Math.random()*9+3;p.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:${Math.random()*35}%;animation-duration:${Math.random()*7+5}s;animation-delay:${Math.random()*10}s;`;pc.appendChild(p);}
+const cta=document.getElementById('ctaSection');for(let i=0;i<18;i++){const p=document.createElement('div');p.className='cta-particle';const sz=Math.random()*14+4;p.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;animation-duration:${Math.random()*12+8}s;animation-delay:${Math.random()*10}s;opacity:${Math.random()*.35+.1}`;cta.appendChild(p);}
+const fc=document.getElementById('featConstellation');for(let i=0;i<30;i++){const d=document.createElement('div');d.className='feat-dot';const sz=Math.random()*4+2;d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${Math.random()*4+2}s;animation-delay:${Math.random()*3}s;`;fc.appendChild(d);}
+function hiw(tab,btn){document.querySelectorAll('.hiw-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.hiw-grid').forEach(g=>g.classList.remove('active'));document.getElementById('hiw-'+tab).classList.add('active');}
+function toggleFaq(el){const item=el.parentElement,isOpen=item.classList.contains('open');document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open'));if(!isOpen)item.classList.add('open');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';clearTimeout(window._tt);window._tt=setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(80px)';},3200);}
+setTimeout(()=>{const words=['Internships','Careers','Opportunities','The Future'];let idx=0;const em=document.querySelector('.hero h1 em');if(!em)return;setInterval(()=>{idx=(idx+1)%words.length;em.style.opacity='0';em.style.transform='translateY(-10px)';em.style.transition='opacity .3s,transform .3s';setTimeout(()=>{em.textContent=words[idx];em.style.opacity='1';em.style.transform='translateY(0)';},350);},3200);},2000);
+window.addEventListener('scroll',()=>{const s=window.scrollY;const m=document.querySelector('.hero-mesh');const g=document.querySelector('.hero-grid');if(m)m.style.transform=`translateY(${s*.12}px)`;if(g)g.style.transform=`translateY(${s*.06}px)`;});
+</script>
+</body>
+</html>
